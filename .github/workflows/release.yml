@@ -38,7 +38,7 @@ jobs:
             archive: velzip-macos-x86_64.tar.gz
             cross: true
     steps:
-      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
       - name: Configure Rust target
         shell: bash
         run: |
@@ -73,7 +73,7 @@ jobs:
     name: Windows Desktop Portable
     runs-on: windows-latest
     steps:
-      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
       - name: Configure Rust toolchain
         shell: bash
         run: |
