@@ -1,0 +1,61 @@
+<Window x:Class="VelZipGUI.ExtractDialog"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:local="clr-namespace:VelZipGUI"
+        Title="{Binding [dialog.extract.title], Source={x:Static local:LocalizationService.Current}}"
+        Icon="Assets/app.ico"
+        Width="520"
+        MinWidth="460"
+        SizeToContent="Height"
+        WindowStartupLocation="CenterOwner"
+        ResizeMode="NoResize"
+        Background="{StaticResource SurfaceChrome}"
+        Foreground="{StaticResource TextPrimary}"
+        FontFamily="{StaticResource UiFont}">
+
+    <StackPanel Margin="20,16,20,20">
+        <TextBlock Text="{Binding [dialog.extract.title], Source={x:Static local:LocalizationService.Current}}"
+                   FontSize="15" FontWeight="SemiBold" Foreground="{StaticResource TextPrimary}"/>
+        <TextBlock x:Name="ArchiveNameLabel" FontSize="11.5" FontFamily="{StaticResource MonoFont}"
+                   Foreground="{StaticResource TextSecondary}" Margin="0,2,0,14" TextTrimming="CharacterEllipsis"/>
+
+        <TextBlock Text="{Binding [dialog.extract.dest], Source={x:Static local:LocalizationService.Current}}"
+                   FontSize="11.5" Foreground="{StaticResource TextSecondary}" Margin="0,0,0,4"/>
+        <Grid Margin="0,0,0,14">
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="*"/>
+                <ColumnDefinition Width="Auto"/>
+            </Grid.ColumnDefinitions>
+            <TextBox x:Name="DestPathBox" Grid.Column="0" Height="30" FontFamily="{StaticResource MonoFont}" FontSize="11.5"/>
+            <Button Grid.Column="1" Content="{Binding [dialog.browse], Source={x:Static local:LocalizationService.Current}}"
+                    Margin="6,0,0,0" MinWidth="82" Height="30"
+                    Style="{StaticResource SecondaryBtn}" Click="Browse_Click"/>
+        </Grid>
+
+        <Border Background="{StaticResource SurfaceCanvas}" BorderBrush="{StaticResource BorderHairline}"
+                BorderThickness="1" CornerRadius="4" Padding="12" Margin="0,0,0,16">
+            <StackPanel>
+                <CheckBox x:Name="OverwriteCheck"
+                          Content="{Binding [dialog.extract.overwrite], Source={x:Static local:LocalizationService.Current}}"
+                          IsChecked="True" Margin="0,0,0,8"/>
+                <CheckBox x:Name="FlatCheck"
+                          Content="{Binding [dialog.extract.flat], Source={x:Static local:LocalizationService.Current}}"
+                          IsChecked="False" Margin="0,0,0,8"/>
+                <CheckBox x:Name="OpenAfterCheck"
+                          Content="{Binding [dialog.extract.open_after], Source={x:Static local:LocalizationService.Current}}"
+                          IsChecked="False"/>
+            </StackPanel>
+        </Border>
+
+        <Border BorderBrush="{StaticResource BorderHairline}" BorderThickness="0,1,0,0" Padding="0,12,0,0">
+            <StackPanel Orientation="Horizontal" HorizontalAlignment="Right">
+                <Button Content="{Binding [dialog.cancel], Source={x:Static local:LocalizationService.Current}}"
+                        MinWidth="88" Height="32" IsCancel="True"
+                        Style="{StaticResource SecondaryBtn}" Margin="0,0,8,0" Click="Cancel_Click"/>
+                <Button Content="{Binding [dialog.extract.btn], Source={x:Static local:LocalizationService.Current}}"
+                        MinWidth="116" Height="32" IsDefault="True"
+                        Style="{StaticResource PrimaryBtn}" Click="Ok_Click"/>
+            </StackPanel>
+        </Border>
+    </StackPanel>
+</Window>

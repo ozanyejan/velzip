@@ -1,0 +1,133 @@
+name: Release
+
+on:
+  push:
+    tags:
+      - 'v*'
+
+permissions:
+  contents: read
+
+jobs:
+  build-cli:
+    name: CLI (${{ matrix.target }})
+    runs-on: ${{ matrix.os }}
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - os: windows-latest
+            target: x86_64-pc-windows-msvc
+            bin: velzip.exe
+            archive: velzip-windows-x86_64.zip
+          - os: ubuntu-latest
+            target: x86_64-unknown-linux-gnu
+            bin: velzip
+            archive: velzip-linux-x86_64.tar.gz
+          - os: ubuntu-latest
+            target: x86_64-unknown-linux-musl
+            bin: velzip
+            archive: velzip-linux-x86_64-musl.tar.gz
+          - os: macos-latest
+            target: aarch64-apple-darwin
+            bin: velzip
+            archive: velzip-macos-arm64.tar.gz
+          - os: macos-latest
+            target: x86_64-apple-darwin
+            bin: velzip
+            archive: velzip-macos-x86_64.tar.gz
+            cross: true
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+      - name: Configure Rust target
+        shell: bash
+        run: |
+          rustup update stable --no-self-update
+          rustup default stable
+          rustup target add ${{ matrix.target }}
+      - name: Run release tests
+        if: ${{ !matrix.cross }}
+        run: cargo test --release --locked --target ${{ matrix.target }}
+      - run: cargo build --release --locked --target ${{ matrix.target }}
+      - name: Package Unix CLI
+        if: runner.os != 'Windows'
+        run: |
+          mkdir -p staging
+          cp target/${{ matrix.target }}/release/${{ matrix.bin }} staging/
+          cp LICENSE-MIT LICENSE-APACHE NOTICE README.md staging/
+          tar -czf ${{ matrix.archive }} -C staging .
+      - name: Package Windows CLI
+        if: runner.os == 'Windows'
+        shell: pwsh
+        run: |
+          New-Item -ItemType Directory -Force staging | Out-Null
+          Copy-Item target/${{ matrix.target }}/release/${{ matrix.bin }} staging/
+          Copy-Item LICENSE-MIT, LICENSE-APACHE, NOTICE, README.md staging/
+          Compress-Archive -Path staging/* -DestinationPath ${{ matrix.archive }} -Force
+      - uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a
+        with:
+          name: ${{ matrix.archive }}
+          path: ${{ matrix.archive }}
+
+  build-windows-desktop:
+    name: Windows Desktop Portable
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+      - name: Configure Rust toolchain
+        shell: bash
+        run: |
+          rustup update stable --no-self-update
+          rustup default stable
+      - uses: actions/setup-dotnet@6560cb4b27dcf1f6186b40285a21396a928db641
+        with:
+          dotnet-version: 8.0.x
+      - run: cargo test --release --locked
+      - run: cargo build --release --locked
+      - name: Build WPF Release
+        working-directory: desktop
+        run: dotnet build VelZipGUI.csproj -c Release
+      - name: Run WPF unit tests
+        working-directory: desktop
+        run: dotnet run --project tests/VelZipGUI.Tests.csproj -c Release
+      - name: Verify locale files
+        shell: pwsh
+        run: ./scripts/verify-locales.ps1
+      - name: Package Portable Bundle
+        shell: pwsh
+        run: |
+          New-Item -ItemType Directory -Force bundle/scripts | Out-Null
+          Copy-Item target/release/velzip.exe bundle/
+          Copy-Item desktop/bin/Release/net8.0-windows/VelZipGUI.exe, desktop/bin/Release/net8.0-windows/VelZipGUI.dll, desktop/bin/Release/net8.0-windows/VelZipGUI.deps.json, desktop/bin/Release/net8.0-windows/VelZipGUI.runtimeconfig.json bundle/
+          Copy-Item scripts/install-windows.ps1, scripts/uninstall-windows.ps1 bundle/scripts/
+          Copy-Item LICENSE-MIT, LICENSE-APACHE, NOTICE, README.md bundle/
+          Compress-Archive -Path bundle/* -DestinationPath VelZip-windows-x64.zip -Force
+      - uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a
+        with:
+          name: VelZip-windows-x64.zip
+          path: VelZip-windows-x64.zip
+
+  publish:
+    name: Publish GitHub Release
+    needs: [build-cli, build-windows-desktop]
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+      id-token: write
+      attestations: write
+    steps:
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333
+        with:
+          path: release-files
+          merge-multiple: true
+      - name: Generate SHA256SUMS
+        run: |
+          cd release-files
+          sha256sum * > SHA256SUMS.txt
+      - uses: actions/attest-build-provenance@88b1bc4d97a61d19818cb494ea9c0c80ee98c2ca
+        with:
+          subject-path: 'release-files/*'
+      - uses: softprops/action-gh-release@c95fe14893be6587975f73961557d8f291325f46
+        with:
+          files: release-files/*
+          generate_release_notes: true

@@ -1,0 +1,68 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+  workflow_dispatch:
+
+concurrency:
+  group: ci-${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+jobs:
+  rust:
+    name: Rust (${{ matrix.os }})
+    runs-on: ${{ matrix.os }}
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [windows-latest, ubuntu-latest, macos-latest]
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+      - name: Configure stable Rust toolchain
+        shell: bash
+        run: |
+          rustup update stable --no-self-update
+          rustup default stable
+          rustup component add clippy rustfmt
+      - run: cargo fmt --check
+      - run: cargo clippy --all-targets --locked -- -D warnings
+      - run: cargo test --locked
+      - run: cargo test --release --locked
+      - run: cargo run --release --locked --example basic
+      - run: cargo build --release --locked
+
+  msrv:
+    name: Rust MSRV (1.78.0)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+      - name: Install Rust 1.78.0
+        shell: bash
+        run: |
+          rustup toolchain install 1.78.0 --profile minimal --no-self-update
+          rustup default 1.78.0
+      - run: cargo check --all-targets --locked
+
+  desktop:
+    name: Windows WPF Client
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+      - uses: actions/setup-dotnet@6560cb4b27dcf1f6186b40285a21396a928db641
+        with:
+          dotnet-version: 8.0.x
+      - name: Build WPF Release
+        working-directory: desktop
+        run: dotnet build VelZipGUI.csproj -c Release
+      - name: Run WPF unit tests
+        working-directory: desktop
+        run: dotnet run --project tests/VelZipGUI.Tests.csproj -c Release
+      - name: Verify locale files
+        shell: pwsh
+        run: ./scripts/verify-locales.ps1

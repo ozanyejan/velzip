@@ -1,0 +1,27 @@
+[package]
+name = "velzip"
+version = "1.0.0"
+edition = "2021"
+rust-version = "1.78"
+license = "MIT OR Apache-2.0"
+description = "Deterministic lossless universal archiver with multi-format structural codecs and SHA-256 verification"
+readme = "README.md"
+keywords = ["compression", "archiver", "lossless", "sha256", "cli"]
+categories = ["compression", "command-line-utilities"]
+exclude = ["desktop/", "scripts/", ".github/", "docs/", "fuzz/"]
+
+[lib]
+name = "velzip"
+path = "src/lib.rs"
+
+[[bin]]
+name = "velzip"
+path = "src/main.rs"
+
+[dependencies]
+
+[profile.release]
+opt-level = 3
+lto = "fat"
+codegen-units = 1
+strip = true

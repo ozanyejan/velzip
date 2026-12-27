@@ -1,0 +1,13 @@
+VelZip
+Copyright 2026 VelZip Contributors
+
+This product is dual-licensed under the MIT License and the Apache License, Version 2.0.
+
+Third-Party System Tool Interoperability:
+- VelZip does not bundle, link, or redistribute third-party archiver binaries.
+- For non-.vzip archive formats (.zip, .7z, .tar, .tar.gz, .tar.bz2, .tar.xz, .tar.zst),
+  VelZip invokes the operating system's installed `tar` (`bsdtar` / `libarchive`)
+  executable out-of-process.
+- Optional `.rar` creation and extraction interoperate out-of-process with user-installed
+  `Rar.exe` / `UnRAR.exe` if present on the user's system. VelZip is not affiliated
+  with RARLAB or win.rar GmbH. "WinRAR" and "RAR" are trademarks of their respective owners.

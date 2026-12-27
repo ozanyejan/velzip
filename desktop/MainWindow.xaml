@@ -1,0 +1,728 @@
+<Window x:Class="VelZipGUI.MainWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:local="clr-namespace:VelZipGUI"
+        Title="VelZip"
+        Icon="Assets/app.ico"
+        Width="1160" Height="700" MinWidth="840" MinHeight="500"
+        WindowStartupLocation="CenterScreen"
+        Background="{StaticResource SurfaceCanvas}"
+        Foreground="{StaticResource TextPrimary}"
+        FontFamily="{StaticResource UiFont}"
+        AllowDrop="True"
+        DragOver="Window_DragOver"
+        Drop="Window_Drop"
+        PreviewMouseDown="Window_PreviewMouseDown"
+        PreviewKeyDown="Window_PreviewKeyDown">
+
+    <Grid>
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto"/>
+            <RowDefinition Height="Auto"/>
+            <RowDefinition Height="Auto"/>
+            <RowDefinition Height="*"/>
+            <RowDefinition Height="Auto"/>
+        </Grid.RowDefinitions>
+
+        <Border Grid.Row="0" Background="{StaticResource SurfaceChrome}"
+                BorderBrush="{StaticResource BorderHairline}" BorderThickness="0,0,0,1" Padding="6,2">
+            <Menu>
+                <MenuItem Header="{Binding [menu.file], Source={x:Static local:LocalizationService.Current}}">
+                    <MenuItem Header="{Binding [menu.file.open], Source={x:Static local:LocalizationService.Current}}"
+                              InputGestureText="Ctrl+O" Click="BtnOpenArchive_Click"/>
+                    <MenuItem x:Name="MenuNewFolder"
+                              Header="{Binding [menu.file.new_folder], Source={x:Static local:LocalizationService.Current}}"
+                              InputGestureText="Ctrl+Shift+N" Click="MenuNewFolder_Click"/>
+                    <MenuItem Header="{Binding [menu.file.open_explorer], Source={x:Static local:LocalizationService.Current}}"
+                              Click="MenuOpenInExplorer_Click"/>
+                    <MenuItem x:Name="MenuOpenTerminal"
+                              Header="{Binding [menu.file.open_terminal], Source={x:Static local:LocalizationService.Current}}"
+                              InputGestureText="Ctrl+Shift+T" Click="MenuOpenTerminal_Click"/>
+                    <MenuItem x:Name="MenuProperties"
+                              Header="{Binding [menu.file.properties], Source={x:Static local:LocalizationService.Current}}"
+                              InputGestureText="Alt+Enter" Click="MenuProperties_Click"/>
+                    <Separator/>
+                    <MenuItem Header="{Binding [menu.file.exit], Source={x:Static local:LocalizationService.Current}}"
+                              InputGestureText="Alt+F4" Click="MenuExit_Click"/>
+                </MenuItem>
+
+                <MenuItem Header="{Binding [menu.edit], Source={x:Static local:LocalizationService.Current}}">
+                    <MenuItem x:Name="MenuCut"
+                              Header="{Binding [menu.edit.cut], Source={x:Static local:LocalizationService.Current}}"
+                              InputGestureText="Ctrl+X" Click="MenuCut_Click"/>
+                    <MenuItem x:Name="MenuCopy"
+                              Header="{Binding [menu.edit.copy], Source={x:Static local:LocalizationService.Current}}"
+                              InputGestureText="Ctrl+C" Click="MenuCopy_Click"/>
+                    <MenuItem x:Name="MenuPaste"
+                              Header="{Binding [menu.edit.paste], Source={x:Static local:LocalizationService.Current}}"
+                              InputGestureText="Ctrl+V" Click="MenuPaste_Click"/>
+                    <MenuItem x:Name="MenuDuplicate"
+                              Header="{Binding [menu.edit.duplicate], Source={x:Static local:LocalizationService.Current}}"
+                              InputGestureText="Ctrl+D" Click="MenuDuplicate_Click"/>
+                    <Separator/>
+                    <MenuItem Header="{Binding [menu.edit.select_all], Source={x:Static local:LocalizationService.Current}}"
+                              InputGestureText="Ctrl+A" Click="MenuSelectAll_Click"/>
+                    <MenuItem Header="{Binding [menu.edit.invert], Source={x:Static local:LocalizationService.Current}}"
+                              Click="MenuInvertSelection_Click"/>
+                    <Separator/>
+                    <MenuItem Header="{Binding [menu.edit.copy_path], Source={x:Static local:LocalizationService.Current}}"
+                              InputGestureText="Ctrl+Shift+C" Click="MenuCopyPath_Click"/>
+                    <MenuItem x:Name="MenuRename"
+                              Header="{Binding [menu.edit.rename], Source={x:Static local:LocalizationService.Current}}"
+                              InputGestureText="F2" Click="MenuRename_Click"/>
+                    <MenuItem x:Name="MenuDelete"
+                              Header="{Binding [menu.edit.delete], Source={x:Static local:LocalizationService.Current}}"
+                              InputGestureText="Del" Click="MenuDelete_Click"/>
+                </MenuItem>
+
+                <MenuItem Header="{Binding [menu.commands], Source={x:Static local:LocalizationService.Current}}">
+                    <MenuItem x:Name="MenuCmdAdd"
+                              Header="{Binding [menu.commands.add], Source={x:Static local:LocalizationService.Current}}"
+                              InputGestureText="Ctrl+Shift+A" Click="BtnAdd_Click"/>
+                    <MenuItem x:Name="MenuCmdExtract"
+                              Header="{Binding [menu.commands.extract], Source={x:Static local:LocalizationService.Current}}"
+                              InputGestureText="Ctrl+Shift+E" Click="BtnExtract_Click"/>
+                    <MenuItem x:Name="MenuCmdExtractHere"
+                              Header="{Binding [menu.commands.extract_here], Source={x:Static local:LocalizationService.Current}}"
+                              Click="BtnExtractHere_Click"/>
+                    <MenuItem x:Name="MenuCmdTest"
+                              Header="{Binding [menu.commands.test], Source={x:Static local:LocalizationService.Current}}"
+                              InputGestureText="Ctrl+T" Click="BtnTest_Click"/>
+                    <MenuItem x:Name="MenuCmdConvert"
+                              Header="{Binding [menu.commands.convert], Source={x:Static local:LocalizationService.Current}}"
+                              Click="BtnConvert_Click"/>
+                    <Separator/>
+                    <MenuItem x:Name="MenuCmdInfo"
+                              Header="{Binding [menu.commands.info], Source={x:Static local:LocalizationService.Current}}"
+                              InputGestureText="Ctrl+I" Click="BtnInfo_Click"/>
+                </MenuItem>
+
+                <MenuItem Header="{Binding [menu.view], Source={x:Static local:LocalizationService.Current}}">
+                    <MenuItem x:Name="MenuViewBack"
+                              Header="{Binding [menu.view.back], Source={x:Static local:LocalizationService.Current}}"
+                              InputGestureText="Alt+Left" Click="BtnBack_Click"/>
+                    <MenuItem x:Name="MenuViewForward"
+                              Header="{Binding [menu.view.forward], Source={x:Static local:LocalizationService.Current}}"
+                              InputGestureText="Alt+Right" Click="BtnForward_Click"/>
+                    <MenuItem Header="{Binding [menu.view.up], Source={x:Static local:LocalizationService.Current}}"
+                              InputGestureText="Alt+Up" Click="BtnUp_Click"/>
+                    <Separator/>
+                    <MenuItem x:Name="MenuShowHidden"
+                              IsCheckable="True"
+                              Header="{Binding [menu.view.show_hidden], Source={x:Static local:LocalizationService.Current}}"
+                              InputGestureText="Ctrl+H" Click="MenuShowHidden_Click"/>
+                    <MenuItem Header="{Binding [menu.view.refresh], Source={x:Static local:LocalizationService.Current}}"
+                              InputGestureText="F5" Click="BtnRefresh_Click"/>
+                    <MenuItem Header="{Binding [menu.view.filter], Source={x:Static local:LocalizationService.Current}}"
+                              InputGestureText="Ctrl+F" Click="MenuFocusSearch_Click"/>
+                    <MenuItem Header="{Binding [menu.view.inspector], Source={x:Static local:LocalizationService.Current}}"
+                              InputGestureText="Ctrl+I" Click="BtnInfo_Click"/>
+                </MenuItem>
+
+                <MenuItem Header="{Binding [menu.options], Source={x:Static local:LocalizationService.Current}}">
+                    <MenuItem x:Name="LanguageMenu"
+                              Header="{Binding [menu.options.language], Source={x:Static local:LocalizationService.Current}}"/>
+                </MenuItem>
+
+                <MenuItem Header="{Binding [menu.help], Source={x:Static local:LocalizationService.Current}}">
+                    <MenuItem Header="{Binding [menu.help.formats], Source={x:Static local:LocalizationService.Current}}"
+                              Click="MenuFormats_Click"/>
+                    <Separator/>
+                    <MenuItem Header="{Binding [menu.help.about], Source={x:Static local:LocalizationService.Current}}"
+                              Click="MenuAbout_Click"/>
+                </MenuItem>
+            </Menu>
+        </Border>
+
+        <Border Grid.Row="1" Background="{StaticResource SurfaceChrome}"
+                BorderBrush="{StaticResource BorderHairline}" BorderThickness="0,0,0,1" Padding="10,6">
+            <Grid>
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="*"/>
+                    <ColumnDefinition Width="Auto"/>
+                </Grid.ColumnDefinitions>
+
+                <StackPanel Grid.Column="0" Orientation="Horizontal" VerticalAlignment="Center">
+                    <Button x:Name="BtnAdd" Style="{StaticResource PrimaryBtn}" MinWidth="92" Margin="0,0,8,0" Click="BtnAdd_Click"
+                            ToolTip="{Binding [toolbar.add.tip], Source={x:Static local:LocalizationService.Current}}">
+                        <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
+                            <TextBlock Text="&#xE710;" FontFamily="{StaticResource IconFont}" FontSize="12"
+                                       VerticalAlignment="Center" Margin="0,0,6,0"/>
+                            <TextBlock Text="{Binding [toolbar.add], Source={x:Static local:LocalizationService.Current}}"
+                                       VerticalAlignment="Center"/>
+                        </StackPanel>
+                    </Button>
+
+                    <Button x:Name="BtnExtract" Style="{StaticResource CmdBtn}" MinWidth="84" Click="BtnExtract_Click"
+                            ToolTip="{Binding [toolbar.extract.tip], Source={x:Static local:LocalizationService.Current}}">
+                        <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
+                            <TextBlock Text="&#xE896;" FontFamily="{StaticResource IconFont}" FontSize="13"
+                                       Foreground="{StaticResource TextSecondary}" VerticalAlignment="Center" Margin="0,0,6,0"/>
+                            <TextBlock Text="{Binding [toolbar.extract], Source={x:Static local:LocalizationService.Current}}"
+                                       VerticalAlignment="Center"/>
+                        </StackPanel>
+                    </Button>
+
+                    <Button x:Name="BtnTest" Style="{StaticResource CmdBtn}" MinWidth="80" Click="BtnTest_Click"
+                            ToolTip="{Binding [toolbar.test.tip], Source={x:Static local:LocalizationService.Current}}">
+                        <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
+                            <TextBlock Text="&#xE73E;" FontFamily="{StaticResource IconFont}" FontSize="13"
+                                       Foreground="{StaticResource TextSecondary}" VerticalAlignment="Center" Margin="0,0,6,0"/>
+                            <TextBlock Text="{Binding [toolbar.test], Source={x:Static local:LocalizationService.Current}}"
+                                       VerticalAlignment="Center"/>
+                        </StackPanel>
+                    </Button>
+
+                    <Border Width="1" Height="18" Background="{StaticResource BorderHairline}" Margin="6,0"/>
+
+                    <Button x:Name="BtnConvert" Style="{StaticResource CmdBtn}" MinWidth="88" Click="BtnConvert_Click"
+                            ToolTip="{Binding [toolbar.convert.tip], Source={x:Static local:LocalizationService.Current}}">
+                        <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
+                            <TextBlock Text="&#xE8AB;" FontFamily="{StaticResource IconFont}" FontSize="13"
+                                       Foreground="{StaticResource TextSecondary}" VerticalAlignment="Center" Margin="0,0,6,0"/>
+                            <TextBlock Text="{Binding [toolbar.convert], Source={x:Static local:LocalizationService.Current}}"
+                                       VerticalAlignment="Center"/>
+                        </StackPanel>
+                    </Button>
+
+                    <Button x:Name="BtnInfo" Style="{StaticResource CmdBtn}" MinWidth="74" Click="BtnInfo_Click"
+                            ToolTip="{Binding [toolbar.info.tip], Source={x:Static local:LocalizationService.Current}}">
+                        <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
+                            <TextBlock Text="&#xE946;" FontFamily="{StaticResource IconFont}" FontSize="13"
+                                       Foreground="{StaticResource TextSecondary}" VerticalAlignment="Center" Margin="0,0,6,0"/>
+                            <TextBlock Text="{Binding [toolbar.info], Source={x:Static local:LocalizationService.Current}}"
+                                       VerticalAlignment="Center"/>
+                        </StackPanel>
+                    </Button>
+                </StackPanel>
+
+                <StackPanel Grid.Column="1" Orientation="Horizontal" VerticalAlignment="Center">
+                    <Button Style="{StaticResource CmdBtn}" MinWidth="80" Click="BtnOpenArchive_Click"
+                            ToolTip="{Binding [toolbar.open.tip], Source={x:Static local:LocalizationService.Current}}">
+                        <StackPanel Orientation="Horizontal">
+                            <TextBlock Text="&#xE8E5;" FontFamily="{StaticResource IconFont}" FontSize="13"
+                                       Foreground="{StaticResource TextSecondary}" VerticalAlignment="Center" Margin="0,0,6,0"/>
+                            <TextBlock Text="{Binding [toolbar.open], Source={x:Static local:LocalizationService.Current}}"
+                                       VerticalAlignment="Center"/>
+                        </StackPanel>
+                    </Button>
+                    <Button Style="{StaticResource CmdBtn}" Padding="8,6" Click="BtnRefresh_Click"
+                            ToolTip="{Binding [toolbar.refresh.tip], Source={x:Static local:LocalizationService.Current}}">
+                        <TextBlock Text="&#xE72C;" FontFamily="{StaticResource IconFont}" FontSize="12"
+                                   Foreground="{StaticResource TextSecondary}"/>
+                    </Button>
+                </StackPanel>
+            </Grid>
+        </Border>
+
+        <Border Grid.Row="2" Background="{StaticResource SurfaceCanvas}"
+                BorderBrush="{StaticResource BorderHairline}" BorderThickness="0,0,0,1" Padding="10,6">
+            <Grid>
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="Auto"/>
+                    <ColumnDefinition Width="*"/>
+                    <ColumnDefinition Width="8"/>
+                    <ColumnDefinition Width="210"/>
+                </Grid.ColumnDefinitions>
+
+                <StackPanel Grid.Column="0" Orientation="Horizontal" Margin="0,0,6,0">
+                    <Button x:Name="BtnBack" Style="{StaticResource CmdBtn}" Padding="7,5"
+                            Click="BtnBack_Click"
+                            AutomationProperties.Name="{Binding [nav.back.tip], Source={x:Static local:LocalizationService.Current}}"
+                            ToolTip="{Binding [nav.back.tip], Source={x:Static local:LocalizationService.Current}}">
+                        <TextBlock Text="&#xE72B;" FontFamily="{StaticResource IconFont}" FontSize="11"
+                                   Foreground="{StaticResource TextSecondary}"/>
+                    </Button>
+                    <Button x:Name="BtnForward" Style="{StaticResource CmdBtn}" Padding="7,5"
+                            Click="BtnForward_Click"
+                            AutomationProperties.Name="{Binding [nav.forward.tip], Source={x:Static local:LocalizationService.Current}}"
+                            ToolTip="{Binding [nav.forward.tip], Source={x:Static local:LocalizationService.Current}}">
+                        <TextBlock Text="&#xE72A;" FontFamily="{StaticResource IconFont}" FontSize="11"
+                                   Foreground="{StaticResource TextSecondary}"/>
+                    </Button>
+                    <Button x:Name="BtnUp" Style="{StaticResource CmdBtn}" Padding="7,5"
+                            Click="BtnUp_Click"
+                            AutomationProperties.Name="{Binding [nav.up.tip], Source={x:Static local:LocalizationService.Current}}"
+                            ToolTip="{Binding [nav.up.tip], Source={x:Static local:LocalizationService.Current}}">
+                        <TextBlock Text="&#xE74A;" FontFamily="{StaticResource IconFont}" FontSize="11"
+                                   Foreground="{StaticResource TextSecondary}"/>
+                    </Button>
+                </StackPanel>
+
+                <Grid Grid.Column="1" Height="28">
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="Auto"/>
+                        <ColumnDefinition Width="*"/>
+                    </Grid.ColumnDefinitions>
+                    <Border x:Name="ArchiveIndicator" Grid.Column="0" Visibility="Collapsed"
+                            Background="{StaticResource SurfaceSelection}"
+                            BorderBrush="{StaticResource AccentBrush}" BorderThickness="1,1,0,1"
+                            CornerRadius="4,0,0,4" Padding="8,0" Height="28">
+                        <TextBlock x:Name="ArchiveIndicatorText" Text="VZIP" FontSize="11"
+                                   FontFamily="{StaticResource MonoFont}" FontWeight="SemiBold"
+                                   Foreground="{StaticResource AccentSoftText}" VerticalAlignment="Center"/>
+                    </Border>
+                    <Grid Grid.Column="1">
+                        <Border x:Name="BreadcrumbBorder"
+                                Background="{StaticResource SurfaceCanvas}"
+                                BorderThickness="1"
+                                CornerRadius="4"
+                                Cursor="IBeam"
+                                PreviewMouseLeftButtonDown="BreadcrumbBorder_PreviewMouseLeftButtonDown">
+                            <Border.Style>
+                                <Style TargetType="Border">
+                                    <Setter Property="BorderBrush" Value="{StaticResource BorderControl}"/>
+                                    <Style.Triggers>
+                                        <Trigger Property="IsMouseOver" Value="True">
+                                            <Setter Property="BorderBrush" Value="#555555"/>
+                                        </Trigger>
+                                    </Style.Triggers>
+                                </Style>
+                            </Border.Style>
+                            <Grid>
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="Auto"/>
+                                    <ColumnDefinition Width="*"/>
+                                </Grid.ColumnDefinitions>
+                                <TextBlock Grid.Column="0" Text="&#xE8B7;"
+                                           FontFamily="{StaticResource IconFont}" FontSize="11.5"
+                                           Foreground="{StaticResource TextMuted}"
+                                           VerticalAlignment="Center" Margin="8,0,2,0"/>
+                                <ScrollViewer x:Name="BreadcrumbScroll" Grid.Column="1"
+                                              Background="Transparent"
+                                              HorizontalScrollBarVisibility="Hidden"
+                                              VerticalScrollBarVisibility="Disabled"
+                                              Padding="2,0,8,0">
+                                    <StackPanel x:Name="BreadcrumbPanel" Orientation="Horizontal" VerticalAlignment="Center"/>
+                                </ScrollViewer>
+                            </Grid>
+                        </Border>
+                        <TextBox x:Name="AddressBox" Height="28"
+                                 Visibility="Collapsed"
+                                 AutomationProperties.Name="Address"
+                                 FontFamily="{StaticResource MonoFont}" FontSize="11.5"
+                                 TextChanged="AddressBox_TextChanged"
+                                 KeyDown="AddressBox_KeyDown"
+                                 LostKeyboardFocus="AddressBox_LostKeyboardFocus"/>
+                    </Grid>
+                </Grid>
+
+                <Grid Grid.Column="3">
+                    <TextBox x:Name="SearchBox" Height="28" Padding="26,0,8,0"
+                             AutomationProperties.Name="{Binding [nav.filter], Source={x:Static local:LocalizationService.Current}}"
+                             TextChanged="SearchBox_TextChanged"/>
+                    <TextBlock Text="&#xE721;" FontFamily="{StaticResource IconFont}" FontSize="11"
+                               Foreground="{StaticResource TextMuted}" IsHitTestVisible="False"
+                               VerticalAlignment="Center" Margin="9,0,0,0"/>
+                    <TextBlock x:Name="SearchPlaceholder"
+                               Text="{Binding [nav.filter], Source={x:Static local:LocalizationService.Current}}"
+                               IsHitTestVisible="False"
+                               Foreground="{StaticResource TextMuted}" FontSize="11.5"
+                               VerticalAlignment="Center" Margin="28,0,0,0"/>
+                </Grid>
+            </Grid>
+        </Border>
+
+        <Grid Grid.Row="3">
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="196" MinWidth="148" MaxWidth="320"/>
+                <ColumnDefinition Width="3"/>
+                <ColumnDefinition Width="*"/>
+                <ColumnDefinition x:Name="InspectorSplitterCol" Width="0"/>
+                <ColumnDefinition x:Name="InspectorCol" Width="0"/>
+            </Grid.ColumnDefinitions>
+
+            <Border Grid.Column="0" Background="{StaticResource SurfaceChrome}" Padding="8,10">
+                <ScrollViewer VerticalScrollBarVisibility="Auto">
+                    <StackPanel>
+                        <TextBlock Text="{Binding [sidebar.places], Source={x:Static local:LocalizationService.Current}}"
+                                   FontSize="10.5" FontWeight="SemiBold"
+                                   Foreground="{StaticResource TextMuted}" Margin="8,0,0,4"/>
+                        <StackPanel x:Name="QuickLinksPanel"/>
+
+                        <TextBlock Text="{Binding [sidebar.drives], Source={x:Static local:LocalizationService.Current}}"
+                                   FontSize="10.5" FontWeight="SemiBold"
+                                   Foreground="{StaticResource TextMuted}" Margin="8,16,0,4"/>
+                        <StackPanel x:Name="DrivesPanel"/>
+                    </StackPanel>
+                </ScrollViewer>
+            </Border>
+
+            <GridSplitter Grid.Column="1" Width="3" HorizontalAlignment="Stretch"
+                          Background="{StaticResource BorderHairline}" ResizeBehavior="PreviousAndNext"/>
+
+            <Grid Grid.Column="2" Background="{StaticResource SurfaceCanvas}">
+                <DataGrid x:Name="FileGrid"
+                          AutoGenerateColumns="False"
+                          IsReadOnly="True"
+                          SelectionMode="Extended"
+                          VirtualizingPanel.IsVirtualizing="True"
+                          VirtualizingPanel.VirtualizationMode="Recycling"
+                          EnableRowVirtualization="True"
+                          HeadersVisibility="Column"
+                          GridLinesVisibility="None"
+                          Background="{StaticResource SurfaceCanvas}"
+                          RowBackground="{StaticResource SurfaceCanvas}"
+                          AlternatingRowBackground="#1C1C1C"
+                          Foreground="{StaticResource TextPrimary}"
+                          BorderThickness="0"
+                          RowHeight="27"
+                          FontSize="12"
+                          AllowDrop="True"
+                          Sorting="FileGrid_Sorting"
+                          PreviewTextInput="FileGrid_PreviewTextInput"
+                          PreviewKeyDown="FileGrid_PreviewKeyDown"
+                          PreviewMouseLeftButtonDown="FileGrid_PreviewMouseLeftButtonDown"
+                          PreviewMouseMove="FileGrid_PreviewMouseMove"
+                          DragOver="FileGrid_DragOver"
+                          DragLeave="FileGrid_DragLeave"
+                          Drop="FileGrid_Drop"
+                          MouseDoubleClick="FileGrid_MouseDoubleClick"
+                          SelectionChanged="FileGrid_SelectionChanged">
+                    <DataGrid.Resources>
+                        <Style TargetType="DataGridColumnHeader">
+                            <Setter Property="Background" Value="{StaticResource SurfaceChrome}"/>
+                            <Setter Property="Foreground" Value="{StaticResource TextSecondary}"/>
+                            <Setter Property="FontWeight" Value="SemiBold"/>
+                            <Setter Property="FontSize" Value="11"/>
+                            <Setter Property="Padding" Value="10,6"/>
+                            <Setter Property="BorderBrush" Value="{StaticResource BorderHairline}"/>
+                            <Setter Property="BorderThickness" Value="0,0,1,1"/>
+                        </Style>
+                        <Style TargetType="DataGridCell">
+                            <Setter Property="BorderThickness" Value="0"/>
+                            <Setter Property="Padding" Value="8,0"/>
+                            <Setter Property="FocusVisualStyle" Value="{x:Null}"/>
+                            <Setter Property="Template">
+                                <Setter.Value>
+                                    <ControlTemplate TargetType="DataGridCell">
+                                        <Border Padding="{TemplateBinding Padding}" Background="{TemplateBinding Background}">
+                                            <ContentPresenter VerticalAlignment="Center"/>
+                                        </Border>
+                                    </ControlTemplate>
+                                </Setter.Value>
+                            </Setter>
+                            <Style.Triggers>
+                                <Trigger Property="IsSelected" Value="True">
+                                    <Setter Property="Background" Value="{StaticResource SurfaceSelection}"/>
+                                    <Setter Property="Foreground" Value="{StaticResource TextPrimary}"/>
+                                </Trigger>
+                                <Trigger Property="IsKeyboardFocused" Value="True">
+                                    <Setter Property="BorderBrush" Value="{StaticResource BorderFocus}"/>
+                                    <Setter Property="BorderThickness" Value="1"/>
+                                </Trigger>
+                            </Style.Triggers>
+                        </Style>
+                    </DataGrid.Resources>
+
+                    <DataGrid.RowStyle>
+                        <Style TargetType="DataGridRow">
+                            <Setter Property="Opacity" Value="{Binding RowOpacity}"/>
+                            <EventSetter Event="PreviewMouseRightButtonDown" Handler="DataGridRow_PreviewMouseRightButtonDown"/>
+                            <Style.Triggers>
+                                <Trigger Property="IsMouseOver" Value="True">
+                                    <Setter Property="Background" Value="#252525"/>
+                                </Trigger>
+                            </Style.Triggers>
+                        </Style>
+                    </DataGrid.RowStyle>
+
+                    <DataGrid.ContextMenu>
+                        <ContextMenu Opened="FileGridContextMenu_Opened">
+                            <MenuItem Header="{Binding [ctx.open], Source={x:Static local:LocalizationService.Current}}" Click="CtxOpen_Click"/>
+                            <Separator/>
+                            <MenuItem x:Name="CtxAdd" Header="{Binding [menu.commands.add], Source={x:Static local:LocalizationService.Current}}" InputGestureText="Alt+A" Click="BtnAdd_Click"/>
+                            <MenuItem x:Name="CtxExtract" Header="{Binding [menu.commands.extract], Source={x:Static local:LocalizationService.Current}}" InputGestureText="Alt+E" Click="BtnExtract_Click"/>
+                            <MenuItem x:Name="CtxExtractHere" Header="{Binding [menu.commands.extract_here], Source={x:Static local:LocalizationService.Current}}" Click="BtnExtractHere_Click"/>
+                            <MenuItem x:Name="CtxConvert" Header="{Binding [menu.commands.convert], Source={x:Static local:LocalizationService.Current}}" Click="BtnConvert_Click"/>
+                            <MenuItem x:Name="CtxTest" Header="{Binding [menu.commands.test], Source={x:Static local:LocalizationService.Current}}" InputGestureText="Alt+T" Click="BtnTest_Click"/>
+                            <MenuItem x:Name="CtxInfo" Header="{Binding [menu.commands.info], Source={x:Static local:LocalizationService.Current}}" InputGestureText="Alt+I" Click="BtnInfo_Click"/>
+                            <Separator x:Name="CtxFileSep"/>
+                            <MenuItem x:Name="CtxCut" Header="{Binding [menu.edit.cut], Source={x:Static local:LocalizationService.Current}}" InputGestureText="Ctrl+X" Click="MenuCut_Click"/>
+                            <MenuItem x:Name="CtxCopy" Header="{Binding [menu.edit.copy], Source={x:Static local:LocalizationService.Current}}" InputGestureText="Ctrl+C" Click="MenuCopy_Click"/>
+                            <MenuItem x:Name="CtxPaste" Header="{Binding [menu.edit.paste], Source={x:Static local:LocalizationService.Current}}" InputGestureText="Ctrl+V" Click="MenuPaste_Click"/>
+                            <MenuItem x:Name="CtxDuplicate" Header="{Binding [menu.edit.duplicate], Source={x:Static local:LocalizationService.Current}}" InputGestureText="Ctrl+D" Click="MenuDuplicate_Click"/>
+                            <Separator x:Name="CtxUtilSep"/>
+                            <MenuItem Header="{Binding [menu.edit.copy_path], Source={x:Static local:LocalizationService.Current}}" Click="MenuCopyPath_Click"/>
+                            <MenuItem x:Name="CtxCopySha256" Header="{Binding [ctx.copy_sha256], Source={x:Static local:LocalizationService.Current}}" Click="CtxCopySha256_Click"/>
+                            <MenuItem x:Name="CtxOpenTerminal" Header="{Binding [menu.file.open_terminal], Source={x:Static local:LocalizationService.Current}}" Click="MenuOpenTerminal_Click"/>
+                            <MenuItem x:Name="CtxRename" Header="{Binding [menu.edit.rename], Source={x:Static local:LocalizationService.Current}}" InputGestureText="F2" Click="MenuRename_Click"/>
+                            <MenuItem x:Name="CtxDelete" Header="{Binding [menu.edit.delete], Source={x:Static local:LocalizationService.Current}}" InputGestureText="Del" Click="MenuDelete_Click"/>
+                            <Separator x:Name="CtxPropSep"/>
+                            <MenuItem x:Name="CtxProperties" Header="{Binding [menu.file.properties], Source={x:Static local:LocalizationService.Current}}" InputGestureText="Alt+Enter" Click="MenuProperties_Click"/>
+                        </ContextMenu>
+                    </DataGrid.ContextMenu>
+
+                    <DataGrid.Columns>
+                        <DataGridTemplateColumn Width="3*" SortMemberPath="Name">
+                            <DataGridTemplateColumn.Header>
+                                <TextBlock Text="{Binding [grid.col.name], Source={x:Static local:LocalizationService.Current}}"/>
+                            </DataGridTemplateColumn.Header>
+                            <DataGridTemplateColumn.CellTemplate>
+                                <DataTemplate>
+                                    <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
+                                        <TextBlock Text="{Binding IconGlyph}"
+                                                   FontFamily="{StaticResource IconFont}"
+                                                   FontSize="13"
+                                                   Foreground="{Binding IconBrush}"
+                                                   VerticalAlignment="Center"
+                                                   Margin="0,0,8,0"/>
+                                        <TextBlock Text="{Binding Name}" VerticalAlignment="Center"
+                                                   TextTrimming="CharacterEllipsis"/>
+                                    </StackPanel>
+                                </DataTemplate>
+                            </DataGridTemplateColumn.CellTemplate>
+                        </DataGridTemplateColumn>
+
+                        <DataGridTextColumn Binding="{Binding SizeDisplay}" Width="105" SortMemberPath="RawSize">
+                            <DataGridTextColumn.Header>
+                                <TextBlock Text="{Binding [grid.col.size], Source={x:Static local:LocalizationService.Current}}"/>
+                            </DataGridTextColumn.Header>
+                            <DataGridTextColumn.ElementStyle>
+                                <Style TargetType="TextBlock">
+                                    <Setter Property="HorizontalAlignment" Value="Right"/>
+                                    <Setter Property="FontFamily" Value="{StaticResource MonoFont}"/>
+                                    <Setter Property="FontSize" Value="11.5"/>
+                                    <Setter Property="Foreground" Value="{StaticResource TextSecondary}"/>
+                                </Style>
+                            </DataGridTextColumn.ElementStyle>
+                        </DataGridTextColumn>
+
+                        <DataGridTextColumn Binding="{Binding TypeOrMethod}" Width="135" SortMemberPath="TypeOrMethod">
+                            <DataGridTextColumn.Header>
+                                <TextBlock Text="{Binding [grid.col.type], Source={x:Static local:LocalizationService.Current}}"/>
+                            </DataGridTextColumn.Header>
+                            <DataGridTextColumn.ElementStyle>
+                                <Style TargetType="TextBlock">
+                                    <Setter Property="Foreground" Value="{StaticResource TextSecondary}"/>
+                                </Style>
+                            </DataGridTextColumn.ElementStyle>
+                        </DataGridTextColumn>
+
+                        <DataGridTextColumn Binding="{Binding HashOrStatus}" Width="112" SortMemberPath="HashOrStatus">
+                            <DataGridTextColumn.Header>
+                                <TextBlock Text="{Binding [grid.col.hash], Source={x:Static local:LocalizationService.Current}}"/>
+                            </DataGridTextColumn.Header>
+                            <DataGridTextColumn.ElementStyle>
+                                <Style TargetType="TextBlock">
+                                    <Setter Property="FontFamily" Value="{StaticResource MonoFont}"/>
+                                    <Setter Property="FontSize" Value="11"/>
+                                    <Setter Property="Foreground" Value="{StaticResource TextMuted}"/>
+                                </Style>
+                            </DataGridTextColumn.ElementStyle>
+                        </DataGridTextColumn>
+
+                        <DataGridTextColumn Binding="{Binding ModifiedDisplay}" Width="132" SortMemberPath="ModifiedDisplay">
+                            <DataGridTextColumn.Header>
+                                <TextBlock Text="{Binding [grid.col.modified], Source={x:Static local:LocalizationService.Current}}"/>
+                            </DataGridTextColumn.Header>
+                            <DataGridTextColumn.ElementStyle>
+                                <Style TargetType="TextBlock">
+                                    <Setter Property="FontFamily" Value="{StaticResource MonoFont}"/>
+                                    <Setter Property="FontSize" Value="11"/>
+                                    <Setter Property="Foreground" Value="{StaticResource TextMuted}"/>
+                                </Style>
+                            </DataGridTextColumn.ElementStyle>
+                        </DataGridTextColumn>
+                    </DataGrid.Columns>
+                </DataGrid>
+            </Grid>
+
+            <GridSplitter x:Name="InspectorSplitter" Grid.Column="3" Width="3" HorizontalAlignment="Stretch"
+                          Background="{StaticResource BorderHairline}" ResizeBehavior="PreviousAndNext"
+                          Visibility="Collapsed"/>
+
+            <Border x:Name="InspectorPanel" Grid.Column="4" Visibility="Collapsed"
+                    Background="{StaticResource SurfaceChrome}" Padding="14,12">
+                <ScrollViewer VerticalScrollBarVisibility="Auto">
+                    <StackPanel>
+                        <Grid Margin="0,0,0,12">
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="*"/>
+                                <ColumnDefinition Width="Auto"/>
+                            </Grid.ColumnDefinitions>
+                            <TextBlock x:Name="InspHeaderLabel"
+                                       Text="{Binding [inspector.title], Source={x:Static local:LocalizationService.Current}}"
+                                       FontSize="10.5" FontWeight="SemiBold"
+                                       Foreground="{StaticResource TextMuted}" VerticalAlignment="Center"/>
+                            <Button Grid.Column="1" Style="{StaticResource CmdBtn}" Padding="5,3"
+                                    Click="InspectorClose_Click"
+                                    AutomationProperties.Name="{Binding [inspector.close.tip], Source={x:Static local:LocalizationService.Current}}"
+                                    ToolTip="{Binding [inspector.close.tip], Source={x:Static local:LocalizationService.Current}}">
+                                <TextBlock Text="&#xE711;" FontFamily="{StaticResource IconFont}" FontSize="10"
+                                           Foreground="{StaticResource TextSecondary}"/>
+                            </Button>
+                        </Grid>
+
+                        <TextBlock x:Name="InspName" Text="—" FontSize="13.5" FontWeight="SemiBold"
+                                   Foreground="{StaticResource TextPrimary}" TextWrapping="Wrap"/>
+                        <TextBlock x:Name="InspPath" Text="" FontSize="10.5" FontFamily="{StaticResource MonoFont}"
+                                   Foreground="{StaticResource TextMuted}" TextWrapping="Wrap" Margin="0,2,0,14"/>
+
+                        <StackPanel x:Name="InspArchiveSection">
+                            <Border Background="{StaticResource SurfaceCanvas}" BorderBrush="{StaticResource BorderHairline}"
+                                    BorderThickness="1" CornerRadius="4" Padding="10" Margin="0,0,0,14">
+                                <StackPanel>
+                                    <Grid Margin="0,0,0,6">
+                                        <TextBlock Text="{Binding [inspector.ratio], Source={x:Static local:LocalizationService.Current}}"
+                                                   FontSize="11" Foreground="{StaticResource TextSecondary}"/>
+                                        <TextBlock x:Name="InspRatioPct" Text="—" HorizontalAlignment="Right"
+                                                   FontSize="12" FontFamily="{StaticResource MonoFont}" FontWeight="SemiBold"
+                                                   Foreground="{StaticResource AccentSoftText}"/>
+                                    </Grid>
+                                    <Border Height="6" Background="{StaticResource SurfaceControl}" CornerRadius="3" ClipToBounds="True">
+                                        <Grid>
+                                            <Grid.ColumnDefinitions>
+                                                <ColumnDefinition x:Name="InspRatioFillCol" Width="0*"/>
+                                                <ColumnDefinition x:Name="InspRatioRestCol" Width="100*"/>
+                                            </Grid.ColumnDefinitions>
+                                            <Border Grid.Column="0" Background="{StaticResource AccentBrush}" CornerRadius="3"/>
+                                        </Grid>
+                                    </Border>
+                                    <TextBlock x:Name="InspSavedLabel" Text="" FontSize="11"
+                                               Foreground="{StaticResource TextMuted}" Margin="0,6,0,0" TextWrapping="Wrap"/>
+                                </StackPanel>
+                            </Border>
+
+                            <Grid Margin="0,0,0,14">
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="Auto" MinWidth="96" MaxWidth="136"/>
+                                    <ColumnDefinition Width="*"/>
+                                </Grid.ColumnDefinitions>
+                                <Grid.RowDefinitions>
+                                    <RowDefinition Height="Auto" MinHeight="24"/>
+                                    <RowDefinition Height="Auto" MinHeight="24"/>
+                                    <RowDefinition Height="Auto" MinHeight="24"/>
+                                    <RowDefinition Height="Auto" MinHeight="24"/>
+                                    <RowDefinition Height="Auto" MinHeight="24"/>
+                                    <RowDefinition Height="Auto" MinHeight="24"/>
+                                </Grid.RowDefinitions>
+
+                                <TextBlock Grid.Row="0" Grid.Column="0" Text="{Binding [inspector.format], Source={x:Static local:LocalizationService.Current}}" FontSize="11.5" Foreground="{StaticResource TextMuted}" VerticalAlignment="Center"/>
+                                <TextBlock x:Name="InspFormat" Grid.Row="0" Grid.Column="1" Text="—" FontSize="11.5" Foreground="{StaticResource TextPrimary}" VerticalAlignment="Center" TextTrimming="CharacterEllipsis"/>
+
+                                <TextBlock Grid.Row="1" Grid.Column="0" Text="{Binding [inspector.method], Source={x:Static local:LocalizationService.Current}}" FontSize="11.5" Foreground="{StaticResource TextMuted}" VerticalAlignment="Center"/>
+                                <TextBlock x:Name="InspMethod" Grid.Row="1" Grid.Column="1" Text="—" FontSize="11.5" Foreground="{StaticResource TextPrimary}" VerticalAlignment="Center" TextTrimming="CharacterEllipsis"/>
+
+                                <TextBlock Grid.Row="2" Grid.Column="0" Text="{Binding [inspector.contents], Source={x:Static local:LocalizationService.Current}}" FontSize="11.5" Foreground="{StaticResource TextMuted}" VerticalAlignment="Center"/>
+                                <TextBlock x:Name="InspCounts" Grid.Row="2" Grid.Column="1" Text="—" FontSize="11.5" Foreground="{StaticResource TextPrimary}" VerticalAlignment="Center"/>
+
+                                <TextBlock Grid.Row="3" Grid.Column="0" Text="{Binding [inspector.original], Source={x:Static local:LocalizationService.Current}}" FontSize="11.5" Foreground="{StaticResource TextMuted}" VerticalAlignment="Center"/>
+                                <TextBlock x:Name="InspOrig" Grid.Row="3" Grid.Column="1" Text="—" FontSize="11.5" FontFamily="{StaticResource MonoFont}" Foreground="{StaticResource TextPrimary}" VerticalAlignment="Center"/>
+
+                                <TextBlock Grid.Row="4" Grid.Column="0" Text="{Binding [inspector.packed], Source={x:Static local:LocalizationService.Current}}" FontSize="11.5" Foreground="{StaticResource TextMuted}" VerticalAlignment="Center"/>
+                                <TextBlock x:Name="InspPacked" Grid.Row="4" Grid.Column="1" Text="—" FontSize="11.5" FontFamily="{StaticResource MonoFont}" Foreground="{StaticResource TextPrimary}" VerticalAlignment="Center"/>
+
+                                <TextBlock Grid.Row="5" Grid.Column="0" Text="{Binding [inspector.integrity], Source={x:Static local:LocalizationService.Current}}" FontSize="11.5" Foreground="{StaticResource TextMuted}" VerticalAlignment="Center"/>
+                                <TextBlock x:Name="InspIntegrity" Grid.Row="5" Grid.Column="1" Text="—" FontSize="11.5" FontFamily="{StaticResource MonoFont}" Foreground="{StaticResource TextSecondary}" VerticalAlignment="Center"/>
+                            </Grid>
+
+                            <Border BorderBrush="{StaticResource BorderHairline}" BorderThickness="0,1,0,0" Padding="0,12,0,0" Margin="0,0,0,14">
+                                <StackPanel>
+                                    <Button Content="{Binding [inspector.btn.extract], Source={x:Static local:LocalizationService.Current}}"
+                                            Style="{StaticResource PrimaryBtn}" Height="30"
+                                            Margin="0,0,0,6" Click="BtnExtract_Click"/>
+                                    <Button Content="{Binding [inspector.btn.test], Source={x:Static local:LocalizationService.Current}}"
+                                            Style="{StaticResource SecondaryBtn}" Height="30"
+                                            Margin="0,0,0,6" Click="BtnTest_Click"/>
+                                    <Button Content="{Binding [inspector.btn.convert], Source={x:Static local:LocalizationService.Current}}"
+                                            Style="{StaticResource SecondaryBtn}" Height="30"
+                                            Click="BtnConvert_Click"/>
+                                </StackPanel>
+                            </Border>
+                        </StackPanel>
+
+                        <StackPanel x:Name="InspFileSection" Visibility="Collapsed">
+                            <Grid Margin="0,0,0,14">
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="96"/>
+                                    <ColumnDefinition Width="*"/>
+                                </Grid.ColumnDefinitions>
+                                <Grid.RowDefinitions>
+                                    <RowDefinition Height="24"/>
+                                    <RowDefinition Height="24"/>
+                                    <RowDefinition Height="24"/>
+                                </Grid.RowDefinitions>
+                                <TextBlock Grid.Row="0" Grid.Column="0" Text="{Binding [grid.col.size], Source={x:Static local:LocalizationService.Current}}" FontSize="11.5" Foreground="{StaticResource TextMuted}" VerticalAlignment="Center"/>
+                                <TextBlock x:Name="InspFileSize" Grid.Row="0" Grid.Column="1" Text="—" FontSize="11.5" FontFamily="{StaticResource MonoFont}" Foreground="{StaticResource TextPrimary}" VerticalAlignment="Center"/>
+
+                                <TextBlock Grid.Row="1" Grid.Column="0" Text="{Binding [grid.col.modified], Source={x:Static local:LocalizationService.Current}}" FontSize="11.5" Foreground="{StaticResource TextMuted}" VerticalAlignment="Center"/>
+                                <TextBlock x:Name="InspFileMod" Grid.Row="1" Grid.Column="1" Text="—" FontSize="11.5" FontFamily="{StaticResource MonoFont}" Foreground="{StaticResource TextPrimary}" VerticalAlignment="Center"/>
+
+                                <TextBlock Grid.Row="2" Grid.Column="0" Text="{Binding [grid.col.type], Source={x:Static local:LocalizationService.Current}}" FontSize="11.5" Foreground="{StaticResource TextMuted}" VerticalAlignment="Center"/>
+                                <TextBlock x:Name="InspFileType" Grid.Row="2" Grid.Column="1" Text="—" FontSize="11.5" Foreground="{StaticResource TextPrimary}" VerticalAlignment="Center" TextTrimming="CharacterEllipsis"/>
+                            </Grid>
+                        </StackPanel>
+
+                        <Border x:Name="InspHashCard" Background="{StaticResource SurfaceCanvas}"
+                                BorderBrush="{StaticResource BorderHairline}" BorderThickness="1"
+                                CornerRadius="4" Padding="10" Visibility="Collapsed">
+                            <StackPanel>
+                                <Grid Margin="0,0,0,6">
+                                    <TextBlock Text="SHA-256" FontSize="10.5" FontWeight="SemiBold"
+                                               Foreground="{StaticResource TextMuted}" VerticalAlignment="Center"/>
+                                    <Button x:Name="InspCopyHashBtn"
+                                            Content="{Binding [inspector.hash.copy], Source={x:Static local:LocalizationService.Current}}"
+                                            HorizontalAlignment="Right" Style="{StaticResource StatusLinkBtn}"
+                                            Click="InspCopyHashBtn_Click"/>
+                                </Grid>
+                                <TextBox x:Name="InspSha256Box" IsReadOnly="True" MinHeight="44" MaxHeight="72"
+                                         VerticalScrollBarVisibility="Auto"
+                                         AutomationProperties.Name="SHA-256"
+                                         TextWrapping="Wrap" FontFamily="{StaticResource MonoFont}" FontSize="10.5"
+                                         Padding="6,4" Foreground="{StaticResource TextSecondary}"
+                                         VerticalContentAlignment="Top"/>
+
+                                <TextBlock Text="{Binding [inspector.hash.verify_label], Source={x:Static local:LocalizationService.Current}}"
+                                           FontSize="10.5" Foreground="{StaticResource TextMuted}" Margin="0,10,0,4"/>
+                                <TextBox x:Name="InspVerifyBox" Height="28"
+                                         AutomationProperties.Name="{Binding [inspector.hash.verify_label], Source={x:Static local:LocalizationService.Current}}"
+                                         FontFamily="{StaticResource MonoFont}" FontSize="10.5"
+                                         TextChanged="InspVerifyBox_TextChanged"/>
+                                <TextBlock x:Name="InspVerifyStatus" FontSize="11" FontWeight="SemiBold"
+                                           Margin="0,5,0,0" Visibility="Collapsed"/>
+                            </StackPanel>
+                        </Border>
+                    </StackPanel>
+                </ScrollViewer>
+            </Border>
+        </Grid>
+
+        <Border Grid.Row="4" Background="{StaticResource SurfaceChrome}"
+                BorderBrush="{StaticResource BorderHairline}" BorderThickness="0,1,0,0" Padding="12,5">
+            <Grid>
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="*"/>
+                    <ColumnDefinition Width="Auto"/>
+                </Grid.ColumnDefinitions>
+
+                <Grid Grid.Column="0" VerticalAlignment="Center">
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="Auto"/>
+                        <ColumnDefinition Width="*"/>
+                        <ColumnDefinition Width="Auto"/>
+                    </Grid.ColumnDefinitions>
+                    <Ellipse x:Name="StatusDot" Grid.Column="0" Width="7" Height="7" Margin="0,0,8,0"
+                             Fill="{StaticResource TextMuted}" Visibility="Collapsed" VerticalAlignment="Center"/>
+                    <TextBlock x:Name="StatusText" Grid.Column="1"
+                               AutomationProperties.LiveSetting="Polite"
+                               Text="{Binding [status.ready], Source={x:Static local:LocalizationService.Current}}"
+                               FontSize="11.5" Foreground="{StaticResource TextSecondary}"
+                               VerticalAlignment="Center" TextTrimming="CharacterEllipsis"/>
+                    <Button x:Name="StatusActionBtn" Grid.Column="2" Style="{StaticResource StatusLinkBtn}"
+                            Visibility="Collapsed" Margin="8,0,0,0" Click="StatusActionBtn_Click"/>
+                </Grid>
+
+                <StackPanel x:Name="ProgressPanel" Grid.Column="1" Orientation="Horizontal"
+                            VerticalAlignment="Center" Visibility="Collapsed">
+                    <TextBlock x:Name="ProgressLabel" Text="0%" FontSize="11" FontFamily="{StaticResource MonoFont}"
+                               Foreground="{StaticResource AccentSoftText}" VerticalAlignment="Center" Margin="0,0,10,0"/>
+                    <ProgressBar x:Name="OpProgressBar" Width="170" VerticalAlignment="Center" Minimum="0" Maximum="100"/>
+                    <Button Content="{Binding [btn.cancel], Source={x:Static local:LocalizationService.Current}}"
+                            Margin="10,0,0,0" Padding="8,2" FontSize="11"
+                            Style="{StaticResource SecondaryBtn}" Click="BtnCancelOp_Click"/>
+                </StackPanel>
+            </Grid>
+        </Border>
+    </Grid>
+</Window>
