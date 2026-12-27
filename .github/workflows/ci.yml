@@ -23,7 +23,7 @@ jobs:
       matrix:
         os: [windows-latest, ubuntu-latest, macos-latest]
     steps:
-      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+      - uses: actions/checkout@v7
       - name: Configure stable Rust toolchain
         shell: bash
         run: |
@@ -41,7 +41,7 @@ jobs:
     name: Rust MSRV (1.78.0)
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+      - uses: actions/checkout@v7
       - name: Install Rust 1.78.0
         shell: bash
         run: |
@@ -53,8 +53,8 @@ jobs:
     name: Windows WPF Client
     runs-on: windows-latest
     steps:
-      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
-      - uses: actions/setup-dotnet@6560cb4b27dcf1f6186b40285a21396a928db641
+      - uses: actions/checkout@v7
+      - uses: actions/setup-dotnet@v6
         with:
           dotnet-version: 8.0.x
       - name: Build WPF Release

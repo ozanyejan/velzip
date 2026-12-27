@@ -38,7 +38,7 @@ jobs:
             archive: velzip-macos-x86_64.tar.gz
             cross: true
     steps:
-      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+      - uses: actions/checkout@v7
       - name: Configure Rust target
         shell: bash
         run: |
@@ -64,7 +64,7 @@ jobs:
           Copy-Item target/${{ matrix.target }}/release/${{ matrix.bin }} staging/
           Copy-Item LICENSE-MIT, LICENSE-APACHE, NOTICE, README.md staging/
           Compress-Archive -Path staging/* -DestinationPath ${{ matrix.archive }} -Force
-      - uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a
+      - uses: actions/upload-artifact@v7
         with:
           name: ${{ matrix.archive }}
           path: ${{ matrix.archive }}
@@ -73,13 +73,13 @@ jobs:
     name: Windows Desktop Portable
     runs-on: windows-latest
     steps:
-      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+      - uses: actions/checkout@v7
       - name: Configure Rust toolchain
         shell: bash
         run: |
           rustup update stable --no-self-update
           rustup default stable
-      - uses: actions/setup-dotnet@6560cb4b27dcf1f6186b40285a21396a928db641
+      - uses: actions/setup-dotnet@v6
         with:
           dotnet-version: 8.0.x
       - run: cargo test --release --locked
@@ -102,7 +102,7 @@ jobs:
           Copy-Item scripts/install-windows.ps1, scripts/uninstall-windows.ps1 bundle/scripts/
           Copy-Item LICENSE-MIT, LICENSE-APACHE, NOTICE, README.md bundle/
           Compress-Archive -Path bundle/* -DestinationPath VelZip-windows-x64.zip -Force
-      - uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a
+      - uses: actions/upload-artifact@v7
         with:
           name: VelZip-windows-x64.zip
           path: VelZip-windows-x64.zip
@@ -116,7 +116,7 @@ jobs:
       id-token: write
       attestations: write
     steps:
-      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333
+      - uses: actions/download-artifact@v8
         with:
           path: release-files
           merge-multiple: true
@@ -124,10 +124,10 @@ jobs:
         run: |
           cd release-files
           sha256sum * > SHA256SUMS.txt
-      - uses: actions/attest-build-provenance@88b1bc4d97a61d19818cb494ea9c0c80ee98c2ca
+      - uses: actions/attest-build-provenance@v4
         with:
           subject-path: 'release-files/*'
-      - uses: softprops/action-gh-release@c95fe14893be6587975f73961557d8f291325f46
+      - uses: softprops/action-gh-release@v3
         with:
           files: release-files/*
           generate_release_notes: true

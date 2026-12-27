@@ -1341,22 +1341,42 @@ mod tests {
             .join("empty_dir")
             .is_dir());
 
-        let zip_file = base.join("bundle.zip");
-        create_universal_archive(&zip_file, std::slice::from_ref(&src), &opts, None).unwrap();
-        let zip_info = inspect_universal_archive(&zip_file).unwrap();
-        assert_eq!(zip_info.num_files, 3);
-        let (_, z_ok, _) =
-            extract_or_test_universal(&zip_file, None, false, true, 2, None).unwrap();
-        assert_eq!(z_ok, 3);
+        let caps = crate::formats::detect_capabilities();
 
-        let conv_velzip = base.join("converted.vzip");
-        let (_, conv_sum) = convert_archive(&zip_file, &conv_velzip, &opts, None).unwrap();
-        assert_eq!(conv_sum.num_files, 3);
+        if caps.create_extensions.contains(&".tar.gz") {
+            let tgz_file = base.join("bundle.tar.gz");
+            create_universal_archive(&tgz_file, std::slice::from_ref(&src), &opts, None).unwrap();
+            let tgz_info = inspect_universal_archive(&tgz_file).unwrap();
+            assert_eq!(tgz_info.num_files, 3);
+            let (_, tgz_ok, _) =
+                extract_or_test_universal(&tgz_file, None, false, true, 2, None).unwrap();
+            assert_eq!(tgz_ok, 3);
 
-        let sz_file = base.join("bundle.7z");
-        create_universal_archive(&sz_file, std::slice::from_ref(&src), &opts, None).unwrap();
-        let sz_info = inspect_universal_archive(&sz_file).unwrap();
-        assert_eq!(sz_info.num_files, 3);
+            let conv_tgz = base.join("converted_tgz.vzip");
+            let (_, conv_sum) = convert_archive(&tgz_file, &conv_tgz, &opts, None).unwrap();
+            assert_eq!(conv_sum.num_files, 3);
+        }
+
+        if caps.create_extensions.contains(&".zip") {
+            let zip_file = base.join("bundle.zip");
+            create_universal_archive(&zip_file, std::slice::from_ref(&src), &opts, None).unwrap();
+            let zip_info = inspect_universal_archive(&zip_file).unwrap();
+            assert_eq!(zip_info.num_files, 3);
+            let (_, z_ok, _) =
+                extract_or_test_universal(&zip_file, None, false, true, 2, None).unwrap();
+            assert_eq!(z_ok, 3);
+
+            let conv_velzip = base.join("converted.vzip");
+            let (_, conv_sum) = convert_archive(&zip_file, &conv_velzip, &opts, None).unwrap();
+            assert_eq!(conv_sum.num_files, 3);
+        }
+
+        if caps.create_extensions.contains(&".7z") {
+            let sz_file = base.join("bundle.7z");
+            create_universal_archive(&sz_file, std::slice::from_ref(&src), &opts, None).unwrap();
+            let sz_info = inspect_universal_archive(&sz_file).unwrap();
+            assert_eq!(sz_info.num_files, 3);
+        }
 
         let _ = fs::remove_dir_all(&base);
     }
