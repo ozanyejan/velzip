@@ -30,7 +30,7 @@ Das `.vzip`-v5-Containerformat und der v4-Blockstream sind in [docs/FORMAT.md](.
 
 Verglichen mit nativem `bsdtar 3.8.9` (`libarchive 3.8.9`, 1 Thread) und WinRAR (`Rar.exe -m5 -ma5 -s`, Multi-Thread) unter Windows 11 (12 logische AMD64-Kerne, AVX2 / SHA-NI), Median aus 3 vollständigen Durchläufen:
 
-| Datensatz | Original | `.vzip` Verhältnis (Größe) | `.zip` (1T) | `.tar.zst` (1T) | `.7z` (1T) | `.rar` (`-m5 -s`) |
+| Datensatz | Original | `.vzip` Verhältnis (Größe) | `.zip` (1T) | `.tar.zst` (1T) | `.7z` (1T) | `.rar` (MT) |
 | :--- | ---: | ---: | ---: | ---: | ---: | ---: |
 | Rust-Quellcode (`src/`, 22 Dateien) | 753.7 KiB | **6.18x** (122.0 KiB) | 4.72x (159.6 KiB) | 4.87x (154.8 KiB) | 6.56x (115.0 KiB) | 6.03x (125.0 KiB) |
 | Strukturierte CSV-Logs (110k Zeilen) | 8.60 MiB | **5.79x** (1.49 MiB) | 3.76x (2.29 MiB) | 3.31x (2.60 MiB) | 4.83x (1.78 MiB) | 4.03x (2.13 MiB) |
@@ -55,7 +55,7 @@ velzip convert legacy.zip modern.vzip
 
 ## Installation
 
-**Vorkompilierte Pakete (empfohlen)** von der **Releases**-Seite (inkl. `SHA256SUMS.txt`):
+**Vorkompilierte Pakete (empfohlen)** von der [**Releases**](https://github.com/ozanyejan/velzip/releases)-Seite (inkl. `SHA256SUMS.txt`):
 
 | Plattform | Paket | Einrichtung |
 | :--- | :--- | :--- |

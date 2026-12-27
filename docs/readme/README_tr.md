@@ -31,7 +31,7 @@ __VelZip__ (`velzip`), sıfır harici bağımlılığa sahip saf Rust kayıpsız
 
 `velzip 1.0.0` (`--threads 1` ve `--threads auto`), Windows 11 (`NT 10.0.26300`) ve 12 mantıksal çekirdekli AMD64 (AVX2 / SHA-NI) üzerinde yerel `bsdtar 3.8.9` (`libarchive 3.8.9`, `libzstd 1.5.7`, `liblzma 5.8.3`, `zlib 1.2.13.1`, `bz2lib 1.0.8`, tek iş parçacığı) ve WinRAR (`Rar.exe -m5 -ma5 -s`, çok çekirdekli) ile doğrudan disk dosyaları üzerinde karşılaştırıldı (3 tam sıkıştırma + açma medyanı, ikili `KiB`/`MiB`).
 
-| Veri Seti | Orijinal | `.vzip` Oran (Boyut) | `.zip` (1T) | `.tar.zst` (1T) | `.7z` (1T) | `.rar` (`-m5 -s`) |
+| Veri Seti | Orijinal | `.vzip` Oran (Boyut) | `.zip` (1T) | `.tar.zst` (1T) | `.7z` (1T) | `.rar` (MT) |
 | :--- | ---: | ---: | ---: | ---: | ---: | ---: |
 | Rust kaynak kodu (`src/`, 22 dosya) | 753.7 KiB | **6.18x** (122.0 KiB) | 4.72x (159.6 KiB) | 4.87x (154.8 KiB) | 6.56x (115.0 KiB) | 6.03x (125.0 KiB) |
 | Yapısal CSV günlükleri (110k satır) | 8.60 MiB | **5.79x** (1.49 MiB) | 3.76x (2.29 MiB) | 3.31x (2.60 MiB) | 4.83x (1.78 MiB) | 4.03x (2.13 MiB) |
@@ -91,7 +91,7 @@ velzip convert eski.zip yeni.vzip
 
 ### Hazır Paketler (Önerilen)
 
-**Releases** sayfasından platformunuza uygun paketi indirin (tüm paketler `SHA256SUMS.txt` ve GitHub Build Attestation ile doğrulanır):
+[**Releases**](https://github.com/ozanyejan/velzip/releases) sayfasından platformunuza uygun paketi indirin (tüm paketler `SHA256SUMS.txt` ve GitHub Build Attestation ile doğrulanır):
 
 | Platform | Paket | Kurulum |
 | :--- | :--- | :--- |

@@ -30,7 +30,7 @@ __VelZip__ (`velzip`) は外部クレート依存ゼロの純粋 Rust 製ロス�
 
 Windows 11（12 論理コア AMD64、AVX2 / SHA-NI）上で `bsdtar 3.8.9`（`libarchive 3.8.9`、1 スレッド）および WinRAR（`Rar.exe -m5 -ma5 -s`、マルチスレッド）と直接比較（3 回の中央値）：
 
-| ワークロード | 元サイズ | `.vzip` 圧縮比 (サイズ) | `.zip` (1T) | `.tar.zst` (1T) | `.7z` (1T) | `.rar` (`-m5 -s`) |
+| ワークロード | 元サイズ | `.vzip` 圧縮比 (サイズ) | `.zip` (1T) | `.tar.zst` (1T) | `.7z` (1T) | `.rar` (MT) |
 | :--- | ---: | ---: | ---: | ---: | ---: | ---: |
 | Rust ソース (`src/`, 22 ファイル) | 753.7 KiB | **6.18x** (122.0 KiB) | 4.72x (159.6 KiB) | 4.87x (154.8 KiB) | 6.56x (115.0 KiB) | 6.03x (125.0 KiB) |
 | 構造化 CSV ログ (11万行) | 8.60 MiB | **5.79x** (1.49 MiB) | 3.76x (2.29 MiB) | 3.31x (2.60 MiB) | 4.83x (1.78 MiB) | 4.03x (2.13 MiB) |
@@ -55,7 +55,7 @@ velzip convert legacy.zip modern.vzip
 
 ## インストール
 
-**ビルド済みパッケージ（推奨）** — **Releases** ページからダウンロード（`SHA256SUMS.txt` 同梱）：
+**ビルド済みパッケージ（推奨）** — [**Releases**](https://github.com/ozanyejan/velzip/releases) ページからダウンロード（`SHA256SUMS.txt` 同梱）：
 
 | プラットフォーム | パッケージ | セットアップ |
 | :--- | :--- | :--- |

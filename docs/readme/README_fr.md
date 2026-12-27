@@ -30,7 +30,7 @@ Le format binaire `.vzip` v5 et le flux déterministe v4 sont décrits dans [doc
 
 Comparé directement à `bsdtar 3.8.9` (`libarchive 3.8.9`, 1 thread) et WinRAR (`Rar.exe -m5 -ma5 -s`, multithread) sous Windows 11 (CPU AMD64 12 threads, AVX2 / SHA-NI), médiane de 3 exécutions complètes :
 
-| Jeu de données | Original | `.vzip` Ratio (Taille) | `.zip` (1T) | `.tar.zst` (1T) | `.7z` (1T) | `.rar` (`-m5 -s`) |
+| Jeu de données | Original | `.vzip` Ratio (Taille) | `.zip` (1T) | `.tar.zst` (1T) | `.7z` (1T) | `.rar` (MT) |
 | :--- | ---: | ---: | ---: | ---: | ---: | ---: |
 | Code source Rust (`src/`, 22 fichiers) | 753.7 KiB | **6.18x** (122.0 KiB) | 4.72x (159.6 KiB) | 4.87x (154.8 KiB) | 6.56x (115.0 KiB) | 6.03x (125.0 KiB) |
 | Journaux CSV structurés (110k lignes) | 8.60 MiB | **5.79x** (1.49 MiB) | 3.76x (2.29 MiB) | 3.31x (2.60 MiB) | 4.83x (1.78 MiB) | 4.03x (2.13 MiB) |
@@ -55,7 +55,7 @@ velzip convert ancien.zip moderne.vzip
 
 ## Installation
 
-**Binaires précompilés (recommandé)** depuis **Releases** (avec `SHA256SUMS.txt`) :
+**Binaires précompilés (recommandé)** depuis [**Releases**](https://github.com/ozanyejan/velzip/releases) (avec `SHA256SUMS.txt`) :
 
 | Plateforme | Archive | Mise en place |
 | :--- | :--- | :--- |

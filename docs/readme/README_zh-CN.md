@@ -30,7 +30,7 @@ __VelZip__ (`velzip`) 是一款零外部 crate 依赖的纯 Rust 无损压缩库
 
 在 Windows 11（12 逻辑核心 AMD64，支持 AVX2 / SHA-NI）上与原生 `bsdtar 3.8.9`（`libarchive 3.8.9`，单线程）及 WinRAR（`Rar.exe -m5 -ma5 -s`，多线程）直接对比，取 3 次完整压缩与解压中位数：
 
-| 测试数据集 | 原始大小 | `.vzip` 压缩比（大小） | `.zip` (1T) | `.tar.zst` (1T) | `.7z` (1T) | `.rar` (`-m5 -s`) |
+| 测试数据集 | 原始大小 | `.vzip` 压缩比（大小） | `.zip` (1T) | `.tar.zst` (1T) | `.7z` (1T) | `.rar` (MT) |
 | :--- | ---: | ---: | ---: | ---: | ---: | ---: |
 | Rust 源码 (`src/`，22 个文件) | 753.7 KiB | **6.18x** (122.0 KiB) | 4.72x (159.6 KiB) | 4.87x (154.8 KiB) | 6.56x (115.0 KiB) | 6.03x (125.0 KiB) |
 | 结构化 CSV 日志 (11 万行) | 8.60 MiB | **5.79x** (1.49 MiB) | 3.76x (2.29 MiB) | 3.31x (2.60 MiB) | 4.83x (1.78 MiB) | 4.03x (2.13 MiB) |
@@ -55,7 +55,7 @@ velzip convert legacy.zip modern.vzip
 
 ## 安装
 
-**预编译包（推荐）** — 从 **Releases** 页面下载（附 `SHA256SUMS.txt` 校验文件）：
+**预编译包（推荐）** — 从 [**Releases**](https://github.com/ozanyejan/velzip/releases) 页面下载（附 `SHA256SUMS.txt` 校验文件）：
 
 | 平台 | 发布包 | 使用方式 |
 | :--- | :--- | :--- |

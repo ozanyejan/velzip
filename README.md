@@ -33,7 +33,7 @@ For reference, `velzip 1.0.0` (`--threads 1` and `--threads auto`) was tested di
 on Windows 11 (`NT 10.0.26300`) with a 12-logical-core AMD64 CPU (AVX2 / SHA-NI).
 Every tool was invoked **directly on disk inputs with no staging wrapper** and measured as the median of 3 full compress + extract runs in binary `KiB`/`MiB` and `MiB/s`.
 
-| Workload | Original | `.vzip` Ratio (Size) | `.zip` (1T) | `.tar.zst` (1T) | `.7z` (1T) | `.rar` (`-m5 -s`) |
+| Workload | Original | `.vzip` Ratio (Size) | `.zip` (1T) | `.tar.zst` (1T) | `.7z` (1T) | `.rar` (MT) |
 | :--- | ---: | ---: | ---: | ---: | ---: | ---: |
 | Rust source (`src/`, 22 files) | 753.7 KiB | **6.18x** (122.0 KiB) | 4.72x (159.6 KiB) | 4.87x (154.8 KiB) | 6.56x (115.0 KiB) | 6.03x (125.0 KiB) |
 | Structured CSV logs (110k rows) | 8.60 MiB | **5.79x** (1.49 MiB) | 3.76x (2.29 MiB) | 3.31x (2.60 MiB) | 4.83x (1.78 MiB) | 4.03x (2.13 MiB) |
@@ -100,7 +100,7 @@ It isolates all archive work in `JOB_OBJECT_LIMIT_KILL_ON_JOB_CLOSE` background 
 
 ### Download Prebuilt Binaries (Recommended)
 
-Download the latest archive from the **Releases** page (all packages include `SHA256SUMS.txt` and GitHub Build Provenance Attestations):
+Download the latest archive from the [**Releases**](https://github.com/ozanyejan/velzip/releases) page (all packages include `SHA256SUMS.txt` and GitHub Build Provenance Attestations):
 
 | Platform | Package | Setup |
 | :--- | :--- | :--- |
